@@ -1,17 +1,60 @@
-# 双屏机械手仿真器 · Dual-Screen Robot Simulator
+<div align="center">
 
-> 把一座工业六轴机械臂装配单元装进浏览器：程序化 3D 建模、真实运动学与轨迹规划、可编程产线，以及同 WiFi 下的「主机显示 + 遥控器操作」双屏直连。
+# 双屏机械手仿真器
 
-无需安装客户端、无需下载模型或贴图。打开页面即进入一座完整的六轴装配单元——机械臂、工作台、来料料盘、输送带、装配工位、成品托盘与状态灯塔全部由 Three.js 程序化构建；六个关节角是唯一运动状态，所有动作都由「当前角度 → 目标角度」按各轴最大角速度插值推进，没有死动画。
+**Dual-Screen Robot Simulator**
+
+*把一座工业六轴机械臂装配单元装进浏览器 —— 打开即用，无需安装。*
+
+[![Three.js](https://img.shields.io/badge/Three.js-0.186-000000?style=for-the-badge)](https://threejs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge)](https://www.typescriptlang.org)
+[![WebRTC](https://img.shields.io/badge/WebRTC-P2P-2b2b2b?style=for-the-badge)](#局域网双屏模式怎么用)
+[![License](https://img.shields.io/badge/License-CC0--1.0-0b7285?style=for-the-badge)](LICENSE)
+
+</div>
+
+![双屏机械手仿真器 · 桌面工作站](docs/screenshots/workstation.png)
+
+> **程序化 3D 建模 · 真实运动学与轨迹规划 · 可编程产线 · 同 WiFi 双屏直连**
+>
+> 机械臂、工作台、来料料盘、输送带、装配工位、成品托盘与状态灯塔全部由 Three.js 程序化构建，无外部模型、无贴图；六个关节角是唯一运动状态，所有动作都由「当前角度 → 目标角度」按各轴最大角速度插值推进，没有死动画。
+
+## 双屏直连一图看懂
+
+<table>
+<tr>
+<td width="62%">
+<img alt="主机只显示 3D 仿真画面" src="docs/screenshots/host-display.png" />
+<br /><sub><b>主机模式</b> · 只负责显示仿真，画面干净，给出 4 位房间号</sub>
+</td>
+<td width="38%">
+<img alt="手机遥控器操作台" src="docs/screenshots/remote.png" />
+<br /><sub><b>遥控器模式</b> · 摇杆 / 关节 / 程序 / 自动 / 监视全部操作</sub>
+</td>
+</tr>
+<tr>
+<td>
+<img alt="手机竖屏界面" src="docs/screenshots/mobile.png" />
+<br /><sub><b>手机竖屏</b> · 3D 常驻上方，操作区一屏可达</sub>
+</td>
+<td>
+<img alt="3D 近景" src="docs/screenshots/3d-closeup.png" />
+<br /><sub><b>3D 近景</b> · 深红机械臂 + 关节显影 + 路径预览</sub>
+</td>
+</tr>
+</table>
 
 ## 为什么值得一看
 
-- **数字孪生级仿真**：解析正/逆运动学 + 雅可比阻尼最小二乘精修，TCP 精度到毫米级；速度 / 加速度 / Jerk 实时曲线，峰值力矩按惯量与重力项估算。
-- **完整的自动化流程**：手动示教、快速编程（MOVJ / MOVL / 夹爪 / 延时 / 等待 DI / 循环）、自动运行状态机（IDLE / RUNNING / PAUSED / ESTOP / DONE / ERROR），自带 15 点位 / 58 指令的完整装配演示程序。
-- **同 WiFi 双屏直连**：一台设备做主机只显示仿真，另一台做遥控器负责全部操作；4 位房间号配对，WebRTC DataChannel 点对点传输，控制数据不经过服务器。
-- **工业级安全约束**：关节限位与最大角速度拦截、奇异点 / 工作范围 / 近限位保护、急停全链路锁定，程序校验不通过即阻止运行。
-- **专业可视化**：实体 / X 光 / 剖面 / 线框 / 装配 / 爆炸六种渲染模式，七种相机预设，零件级装配树逐项显隐，MOVJ 与 MOVL、抓取与空行分色的路径预览。
-- **为多屏而生**：竖屏、横屏与桌面三栏自动重排，明暗两套主题，首次进入的引导与 8 步交互式教学。
+| 能力 | 说明 |
+| --- | --- |
+| **数字孪生级仿真** | 解析正/逆运动学 + 雅可比阻尼最小二乘精修，TCP 精度到毫米级；速度 / 加速度 / Jerk 实时曲线；峰值力矩按惯量与重力项估算 |
+| **完整的自动化流程** | 手动示教、快速编程（MOVJ / MOVL / 夹爪 / 延时 / 等待 DI / 循环）、自动运行状态机（IDLE / RUNNING / PAUSED / ESTOP / DONE / ERROR），自带 15 点位 / 58 指令的完整装配演示程序 |
+| **同 WiFi 双屏直连** | 一台设备做主机只显示仿真，另一台做遥控器负责全部操作；4 位房间号配对，WebRTC DataChannel 点对点传输，控制数据不经过服务器 |
+| **工业级安全约束** | 关节限位与最大角速度拦截、奇异点 / 工作范围 / 近限位保护、急停全链路锁定，程序校验不通过即阻止运行 |
+| **专业可视化** | 实体 / X 光 / 剖面 / 线框 / 装配 / 爆炸六种渲染模式，七种相机预设，零件级装配树逐项显隐，MOVJ 与 MOVL、抓取与空行分色路径预览 |
+| **为多屏而生** | 竖屏、横屏与桌面三栏自动重排，明暗两套主题，首次进入的引导与 8 步交互式教学 |
 
 ## 运行
 
