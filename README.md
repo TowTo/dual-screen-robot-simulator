@@ -14,11 +14,25 @@
 
 <sub><b>零外部模型</b> · <b>零贴图</b> · <b>零服务器转发</b></sub>
 
+*不是动画 —— 是真运动学、真程序、真双屏直连。*
+
+<kbd>Three.js</kbd> <kbd>React 19</kbd> <kbd>TypeScript 5.9</kbd> <kbd>WebRTC P2P</kbd> <kbd>Vite</kbd>
+
 </div>
 
 | 06 轴 | 60 Hz 仿真 | 20 Hz 遥控 | 0 服务器中转 |
 | :---: | :---: | :---: | :---: |
 | 六关节解析逆解 + 雅可比精修 | 固定步长运动学与物理步进 | WebRTC DataChannel 点对点 | 4 位房间号直连，数据不出内网 |
+
+## LIVE · 自动运行
+
+<div align="center">
+
+<img src="docs/screenshots/demo.gif" alt="自动运行演示" width="900" />
+
+<sub><b>LIVE</b> · 指令高亮 · 机械臂取放 · 力矩与 TCP 坐标实时刷新</sub>
+
+</div>
 
 ## 能力
 
@@ -27,36 +41,36 @@
 <td width="50%" valign="top">
 <img src="docs/screenshots/card-manual.png" alt="手动示教" width="100%" />
 <h4>手动示教</h4>
-<sub>8 向平移摇杆 + 关节双摇杆（各自选轴）</sub>
+<sub>8 向摇杆 · 关节双摇杆 · 奇异点拦截</sub>
 </td>
 <td width="50%" valign="top">
 <img src="docs/screenshots/card-program.png" alt="快速编程" width="100%" />
 <h4>快速编程</h4>
-<sub>记录点位 · MOVJ / MOVL · 校验通过才可运行</sub>
+<sub>记录点位 → MOVJ / MOVL → 校验 → 一键运行</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <img src="docs/screenshots/card-auto.png" alt="自动运行" width="100%" />
 <h4>自动运行</h4>
-<sub>单步 / 连续 / 慢放 / 循环 · 速度 / 加速度 / Jerk 曲线</sub>
+<sub>单步 / 连续 / 慢放 / 循环 · 速度 · 加速度 · Jerk 曲线</sub>
 </td>
 <td width="50%" valign="top">
 <img src="docs/screenshots/card-render.png" alt="六种渲染模式" width="100%" />
 <h4>六种渲染模式</h4>
-<sub>实体 / X 光 / 剖面 / 线框 / 装配 / 爆炸</sub>
+<sub>实体 · X 光 · 剖面 · 线框 · 装配 · 爆炸</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <img src="docs/screenshots/card-dual.png" alt="双屏直连" width="100%" />
 <h4>双屏直连</h4>
-<sub>主机只显示 · 遥控器全操作 · WebRTC 点对点</sub>
+<sub>4 位房间号 · 20Hz · WebRTC P2P · 零中转</sub>
 </td>
 <td width="50%" valign="top">
 <img src="docs/screenshots/card-theme.png" alt="亮暗双主题" width="100%" />
 <h4>亮暗双主题</h4>
-<sub>工业暗色与白卡明亮一键切换</sub>
+<sub>Tesla 深红 × 石墨黑 / 白卡明亮</sub>
 </td>
 </tr>
 </table>
@@ -65,19 +79,15 @@
 
 ```mermaid
 flowchart LR
-    R["遥控器 · 手机 / 平板<br/>摇杆 · 程序 · 自动 · 监视"]
-    H["主机 · 大屏 / 电脑<br/>只显示 3D 仿真"]
-    R -->|"WebRTC DataChannel · 20 Hz 指令"| H
+    classDef remote fill:#0b1220,stroke:#22d3ee,stroke-width:2px,color:#e0f7ff
+    classDef host fill:#1a0d0d,stroke:#f87171,stroke-width:2px,color:#ffe4e4
+    R["遥控器 · 手机 / 平板<br/>摇杆 · 程序 · 自动 · 监视"]:::remote
+    H["主机 · 大屏 / 电脑<br/>只显示 3D 仿真"]:::host
+    R -->|"20 Hz 指令<br/>WebRTC DataChannel"| H
     H -->|"10 Hz 状态回传"| R
 ```
 
 > 4 位房间号配对 → `iceServers: []` 同 WiFi 直连 → 配对完成立即删除房间记录。无中转、无账号。
-
-## 完整工作站
-
-<img src="docs/screenshots/workstation.png" alt="桌面三栏工作站" width="100%" />
-
-<sub>左操作 · 中仿真 · 右监视；手机横屏与竖屏自动重排。</sub>
 
 ## 启动
 
