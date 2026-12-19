@@ -27,7 +27,7 @@
 <td width="50%" valign="top">
 <img src="docs/screenshots/card-manual.png" alt="手动示教" width="100%" />
 <h4>手动示教</h4>
-<sub>8 向连续摇杆 + 关节模式，TCP 实时跟随</sub>
+<sub>8 向平移摇杆 + 关节双摇杆（各自选轴）</sub>
 </td>
 <td width="50%" valign="top">
 <img src="docs/screenshots/card-program.png" alt="快速编程" width="100%" />

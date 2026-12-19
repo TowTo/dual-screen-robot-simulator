@@ -5,7 +5,7 @@ import type { RobotController, UiSnapshot } from '@/sim/control'
 import { JOINTS, TRAY_MODE_LIST, type TrayModeId } from '@/sim/config'
 import { cn } from '@/shared/lib/cn'
 import { Btn, Panel, Segmented } from './primitives'
-import { JogHold, Joystick } from './Joystick'
+import { JogHold, JointStick, Joystick } from './Joystick'
 
 function JointRow({
   index,
@@ -181,6 +181,19 @@ export function TeachPad({
   const speedMm = Math.round(snapshot.jogSpeed * 1000)
   const control = snapshot.jogMode
   const [selectedJoint, setSelectedJoint] = useState(0)
+  const [stickAxes, setStickAxes] = useState<[number, number]>([0, 1])
+
+  useEffect(() => {
+    controller.setJointJogAxis(0, stickAxes[0])
+    controller.setJointJogAxis(1, stickAxes[1])
+  }, [controller, stickAxes])
+
+  useEffect(() => {
+    return () => {
+      controller.setJointJog(0, 0)
+      controller.setJointJog(1, 0)
+    }
+  }, [controller])
 
   useEffect(() => {
     if (control !== 'joint' || jogDisabled) return
@@ -207,8 +220,37 @@ export function TeachPad({
 
   const switchControl = (next: 'cartesian' | 'joint') => {
     controller.setJogDirection(null)
+    controller.setJointJog(0, 0)
+    controller.setJointJog(1, 0)
     controller.setJogMode(next)
   }
+
+  const setStickAxis = (slot: 0 | 1, index: number) => {
+    setStickAxes((prev) => (slot === 0 ? [index, prev[1]] : [prev[0], index]))
+  }
+
+  const jointSticks = (size: number) => (
+    <div className="grid grid-cols-2 justify-items-center gap-1.5">
+      <JointStick
+        slotLabel="左"
+        axis={stickAxes[0]}
+        value={snapshot.jointsDeg[stickAxes[0]]}
+        onAxisChange={(index) => setStickAxis(0, index)}
+        onDir={(dir) => controller.setJointJog(0, dir)}
+        disabled={jogDisabled}
+        size={size}
+      />
+      <JointStick
+        slotLabel="右"
+        axis={stickAxes[1]}
+        value={snapshot.jointsDeg[stickAxes[1]]}
+        onAxisChange={(index) => setStickAxis(1, index)}
+        onDir={(dir) => controller.setJointJog(1, dir)}
+        disabled={jogDisabled}
+        size={size}
+      />
+    </div>
+  )
 
   const jointList = (dense: boolean, showSlider: boolean) => (
     <JointList
@@ -314,7 +356,7 @@ export function TeachPad({
             </div>
           </div>
         ) : (
-          jointList(true, false)
+          jointSticks(104)
         )}
         {recordButton}
       </Panel>
@@ -343,8 +385,13 @@ export function TeachPad({
           </div>
         ) : (
           <div className="space-y-1">
-            {jointList(true, true)}
+            {jointSticks(112)}
             {recordButton}
+            <p className="text-center text-caption text-muted-foreground">上 / 右 ↻ 正转 · 下 / 左 ↺ 反转</p>
+            <details className="rounded-sm border border-border bg-surface/60 px-2 py-1">
+              <summary className="cursor-pointer text-caption text-muted-foreground">精确微调（滑杆 / 方向键）</summary>
+              <div className="pt-1">{jointList(true, true)}</div>
+            </details>
           </div>
         )}
       </Panel>
@@ -370,9 +417,17 @@ export function TeachPad({
         </>
       ) : (
         <>
-          {jointList(false, true)}
+          {jointSticks(132)}
           {recordButton}
-          <p className="text-caption text-muted-foreground">1–6 选轴 · 方向键微调 · 长按 − / + 持续转动</p>
+          {speedBlock}
+          <p className="text-center text-caption text-muted-foreground">上 / 右 ↻ 正转 · 下 / 左 ↺ 反转（速度跟随点动速度）</p>
+          <details className="rounded-sm border border-border bg-surface/60 px-2 py-1">
+            <summary className="cursor-pointer text-caption text-muted-foreground">精确微调（滑杆 / 方向键）</summary>
+            <div className="space-y-1 pt-1">
+              {jointList(false, true)}
+              <p className="text-caption text-muted-foreground">1–6 选轴 · 方向键微调 · 长按 − / + 持续转动</p>
+            </div>
+          </details>
         </>
       )}
     </Panel>

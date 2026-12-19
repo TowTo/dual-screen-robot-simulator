@@ -31,6 +31,7 @@ import { cn } from '@/shared/lib/cn'
 import { storage } from '@/shared/lib/storage'
 import { invokeNative } from '@/shared/bridge'
 import { Btn, Segmented, StatusBadge } from './primitives'
+import { JointStick } from './Joystick'
 
 type Tab = 'manual' | 'program' | 'auto' | 'monitor'
 
@@ -78,7 +79,7 @@ export function LanRemote({
 }) {
   const [tab, setTab] = useState<Tab>('manual')
   const [jogMode, setJogMode] = useState<'cartesian' | 'joint'>('cartesian')
-  const [selectedJoint, setSelectedJoint] = useState(0)
+  const [stickAxes, setStickAxes] = useState<[number, number]>([0, 1])
   const [landscape, setLandscape] = useState(() => storage.get<boolean>('lan.remoteLandscape', false))
   const [speed, setSpeedState] = useState(500)
   const [program, setProgram] = useState<Program | undefined>(undefined)
@@ -90,7 +91,8 @@ export function LanRemote({
   const joints = useRef<number[] | null>(null)
   const active = useRef(false)
   const jogModeRef = useRef<'cartesian' | 'joint'>('cartesian')
-  const selectedJointRef = useRef(0)
+  const stickAxesRef = useRef<[number, number]>([0, 1])
+  const jointDirRef = useRef<[number, number]>([0, 0])
   const speedAdopted = useRef(false)
   const modeAdopted = useRef(false)
   const blockedRef = useRef(false)
@@ -114,20 +116,25 @@ export function LanRemote({
       setJogMode(next)
       leftRef.current = { x: 0, y: 0 }
       rightRef.current = { x: 0, y: 0 }
+      jointDirRef.current = [0, 0]
       onOp({ t: 'op', a: 'jogMode', v: next })
     },
     [onOp],
   )
 
+  const setStickAxis = useCallback((slot: 0 | 1, index: number) => {
+    setStickAxes((prev) => {
+      const next: [number, number] = slot === 0 ? [index, prev[1]] : [prev[0], index]
+      stickAxesRef.current = next
+      return next
+    })
+    jointDirRef.current[slot] = 0
+  }, [])
+
   const markBlocked = useCallback((next: boolean) => {
     if (blockedRef.current === next) return
     blockedRef.current = next
     setBlocked(next)
-  }, [])
-
-  const pickJoint = useCallback((index: number) => {
-    selectedJointRef.current = index
-    setSelectedJoint(index)
   }, [])
 
   const setLeft = useCallback((next: { x: number; y: number }) => {
@@ -189,7 +196,13 @@ export function LanRemote({
       last = now
       const left = leftRef.current
       const right = rightRef.current
-      const moving = Math.hypot(left.x, left.y) > 0.18 || Math.abs(right.x) > 0.18 || Math.abs(right.y) > 0.18
+      const dirs = jointDirRef.current
+      const moving =
+        Math.hypot(left.x, left.y) > 0.18 ||
+        Math.abs(right.x) > 0.18 ||
+        Math.abs(right.y) > 0.18 ||
+        Math.abs(dirs[0]) > 0.05 ||
+        Math.abs(dirs[1]) > 0.05
       active.current = moving
       if (!moving) {
         markBlocked(false)
@@ -249,23 +262,14 @@ export function LanRemote({
           changed = true
         }
       } else {
-        if (Math.hypot(left.x, left.y) > 0.18) {
+        // 关节模式：两个摇杆各自选轴，可同时控制两个不同关节
+        const axes = stickAxesRef.current
+        for (let slot = 0; slot < 2; slot += 1) {
+          const dir = dirs[slot]
+          if (Math.abs(dir) < 0.05) continue
+          const index = axes[slot]
           next = [...next]
-          if (Math.abs(left.y) > 0.18) {
-            const index = selectedJointRef.current
-            next[index] = clampJoint(index, next[index] / DEG + left.y * rotSpeed * dt) * DEG
-          }
-          if (Math.abs(left.x) > 0.18) next[0] = clampJoint(0, next[0] / DEG + left.x * rotSpeed * dt) * DEG
-          changed = true
-        }
-        if (Math.abs(right.y) > 0.18) {
-          next = [...next]
-          next[4] = clampJoint(4, next[4] / DEG + right.y * rotSpeed * dt) * DEG
-          changed = true
-        }
-        if (Math.abs(right.x) > 0.18) {
-          next = [...next]
-          next[5] = clampJoint(5, next[5] / DEG + right.x * rotSpeed * dt) * DEG
+          next[index] = clampJoint(index, next[index] / DEG + dir * rotSpeed * dt) * DEG
           changed = true
         }
       }
@@ -285,6 +289,7 @@ export function LanRemote({
     setTab(next)
     leftRef.current = { x: 0, y: 0 }
     rightRef.current = { x: 0, y: 0 }
+    jointDirRef.current = [0, 0]
   }, [])
 
   const stopped = state?.estop ?? false
@@ -365,33 +370,33 @@ export function LanRemote({
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-6 gap-1">
-                    {JOINTS.map((joint, index) => (
-                      <button
-                        key={joint.id}
-                        type="button"
-                        onClick={() => pickJoint(index)}
-                        className={cn(
-                          'rounded-sm border py-1 text-caption transition-colors',
-                          selectedJoint === index
-                            ? 'border-primary bg-primary/15 text-primary'
-                            : 'border-border bg-surface text-muted-foreground',
-                        )}
-                      >
-                        {joint.label}
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-2 justify-items-center gap-2">
+                    <JointStick
+                      slotLabel="左"
+                      axis={stickAxes[0]}
+                      value={state?.j[stickAxes[0]]}
+                      onAxisChange={(index) => setStickAxis(0, index)}
+                      onDir={(dir) => {
+                        jointDirRef.current[0] = dir
+                      }}
+                      disabled={jogDisabled}
+                      size={200}
+                    />
+                    <JointStick
+                      slotLabel="右"
+                      axis={stickAxes[1]}
+                      value={state?.j[stickAxes[1]]}
+                      onAxisChange={(index) => setStickAxis(1, index)}
+                      onDir={(dir) => {
+                        jointDirRef.current[1] = dir
+                      }}
+                      disabled={jogDisabled}
+                      size={200}
+                    />
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Pad label="所选轴 / J1" disabled={jogDisabled} onChange={setLeft} />
-                    <Pad label="J5 / J6" disabled={jogDisabled} onChange={setRight} />
-                  </div>
-                  <div className="flex items-center justify-between rounded-md border border-border bg-surface px-2 py-1.5 text-caption">
-                    <span className="text-muted-foreground">当前选中</span>
-                    <span className="font-mono tabular-nums text-foreground">
-                      {JOINTS[selectedJoint].label} · {(state?.j[selectedJoint] ?? 0).toFixed(1)}°
-                    </span>
-                  </div>
+                  <p className="text-center text-caption text-muted-foreground">
+                    上 / 右 ↻ 正转 · 下 / 左 ↺ 反转，两个摇杆可分别控制不同关节
+                  </p>
                 </>
               )}
 

@@ -173,6 +173,11 @@ export class RobotController {
   jogMode: 'cartesian' | 'joint' = 'cartesian'
   jogSpeed = 0.5
   jogBlocked: string | null = null
+  /** 关节模式双摇杆：两个槽位各自选一个关节，dir 取 -1..1（右/上为正转） */
+  private jointJog: Array<{ index: number; dir: number }> = [
+    { index: 0, dir: 0 },
+    { index: 1, dir: 0 },
+  ]
   /** 遥控器目标姿态：60Hz 平滑跟随，避免 20Hz 遥测帧在渲染上成台阶 */
   private remoteTarget: number[] | null = null
 
@@ -456,7 +461,26 @@ export class RobotController {
     if (this.jogMode === mode) return
     this.jogMode = mode
     this.jogDirection = null
+    this.clearJointJog()
     this.publish(performance.now(), true)
+  }
+
+  /** 关节摇杆槽位选轴（0/1 两个摇杆各自独立） */
+  setJointJogAxis(slot: 0 | 1, index: number): void {
+    const next = Math.min(5, Math.max(0, Math.round(index)))
+    this.jointJog[slot] = { index: next, dir: 0 }
+  }
+
+  /** 关节摇杆方向：-1..1，0 为居中停止 */
+  setJointJog(slot: 0 | 1, dir: number): void {
+    if (this.status === 'ESTOP' || this.status === 'RUNNING' || this.status === 'PAUSED') return
+    if (this.jogMode !== 'joint') return
+    this.jointJog[slot].dir = Math.max(-1, Math.min(1, dir))
+  }
+
+  private clearJointJog(): void {
+    this.jointJog[0].dir = 0
+    this.jointJog[1].dir = 0
   }
 
   setJogSpeed(speed: number): void {
@@ -528,6 +552,29 @@ export class RobotController {
     this.jogBlocked = null
   }
 
+  /** 关节双摇杆点动：按点动速度换算成角速度，持续推动目标角并夹在限位内 */
+  private applyJointJog(dt: number): void {
+    if (this.jogMode !== 'joint' || this.remoteTarget) return
+    if (this.status === 'RUNNING' || this.status === 'PAUSED' || this.status === 'ESTOP') return
+    const degPerSec = this.jogSpeed * 1000 * 0.16
+    let changed = false
+    for (const slot of this.jointJog) {
+      if (Math.abs(slot.dir) < 0.05) continue
+      const spec = JOINTS[slot.index]
+      const perSec = Math.min(degPerSec, spec.maxSpeed)
+      const delta = slot.dir * perSec * dt * DEG
+      const next = Math.min(spec.max * DEG, Math.max(spec.min * DEG, this.targets[slot.index] + delta))
+      if (next !== this.targets[slot.index]) {
+        this.targets[slot.index] = next
+        changed = true
+      } else if (this.jogBlocked !== `${spec.label} 已达限位`) {
+        this.jogBlocked = `${spec.label} 已达限位`
+        this.notify(`${spec.label} 已达限位`, 'warning')
+      }
+    }
+    if (changed) this.jogBlocked = null
+  }
+
   setGripper(open: boolean): void {
     if (this.status === 'ESTOP') {
       this.notify('急停中：夹爪已锁定')
@@ -566,6 +613,7 @@ export class RobotController {
     }
     if (this.status === 'RUNNING' || this.status === 'PAUSED') this.stop()
     this.clearRemoteTarget()
+    this.clearJointJog()
     this.jogDirection = null
     this.targets = degrees.map((value) => value * DEG)
     this.log('info', `${label}：目标角已下发`)
@@ -575,6 +623,7 @@ export class RobotController {
   emergencyStop(): void {
     if (this.status === 'ESTOP') return
     this.remoteTarget = null
+    this.clearJointJog()
     this.jogDirection = null
     this.status = 'ESTOP'
     this.move = null
@@ -605,6 +654,7 @@ export class RobotController {
       return
     }
     this.clearRemoteTarget()
+    this.clearJointJog()
     const issues = validateProgram(this.points, this.steps)
     if (issues.length > 0) {
       this.log('error', `程序校验未通过：${issues[0].message}`)
@@ -1007,6 +1057,7 @@ export class RobotController {
       if (this.remoteTarget) this.followRemote(dt)
       else this.interpolateJoints(dt, manualScale)
       this.applyJog(dt)
+      this.applyJointJog(dt)
       this.updateGripper(dt)
       this.updatePieceAnims(dt)
       this.updateImpacts(dt)

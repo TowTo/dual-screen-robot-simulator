@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import type { RobotController } from '@/sim/control'
+import { JOINTS } from '@/sim/config'
 import { cn } from '@/shared/lib/cn'
 
 /** 视觉刻度：0=右，按 45° 逆时针，世界 X / Z（屏幕上 = -Z） */
@@ -193,6 +194,159 @@ export function Joystick({
           {nearest !== null ? DIRECTIONS[nearest].arrow : 'TCP'}
         </span>
       </div>
+    </div>
+  )
+}
+
+
+/** 关节摇杆方向：上 / 右推为正转，下 / 左推为反转；死区 0.18 */
+export function jointJogDir(x: number, y: number): number {
+  const magnitude = Math.hypot(x, y)
+  if (magnitude < 0.18) return 0
+  const raw = Math.abs(y) >= Math.abs(x) ? -y : x
+  return Math.max(-1, Math.min(1, raw))
+}
+
+/** 关节双摇杆中的一个：独立选轴，推杆持续正 / 反转，松手回中 */
+export function JointStick({
+  slotLabel,
+  axis,
+  onAxisChange,
+  onDir,
+  value,
+  disabled,
+  size = 140,
+  className,
+}: {
+  slotLabel: string
+  axis: number
+  onAxisChange: (index: number) => void
+  onDir: (dir: number) => void
+  value?: number
+  disabled?: boolean
+  size?: number
+  className?: string
+}) {
+  const padRef = useRef<HTMLDivElement>(null)
+  const draggingRef = useRef(false)
+  const dirRef = useRef(onDir)
+  dirRef.current = onDir
+  const [vector, setVector] = useState({ x: 0, y: 0 })
+  const [dragging, setDragging] = useState(false)
+
+  const move = (clientX: number, clientY: number) => {
+    const rect = padRef.current?.getBoundingClientRect()
+    if (!rect) return
+    let vx = (clientX - rect.left - rect.width / 2) / (rect.width / 2)
+    let vy = (clientY - rect.top - rect.height / 2) / (rect.height / 2)
+    const magnitude = Math.hypot(vx, vy)
+    if (magnitude > 1) {
+      vx /= magnitude
+      vy /= magnitude
+    }
+    setVector({ x: vx, y: vy })
+    dirRef.current(jointJogDir(vx, vy))
+  }
+
+  const stop = () => {
+    if (!draggingRef.current && vector.x === 0 && vector.y === 0) return
+    draggingRef.current = false
+    setDragging(false)
+    setVector({ x: 0, y: 0 })
+    dirRef.current(0)
+  }
+
+  useEffect(() => {
+    if (disabled) {
+      draggingRef.current = false
+      setDragging(false)
+      setVector({ x: 0, y: 0 })
+      dirRef.current(0)
+    }
+  }, [disabled])
+
+  useEffect(() => () => dirRef.current(0), [])
+
+  const direction = jointJogDir(vector.x, vector.y)
+  const spec = JOINTS[axis]
+  const knobLeft = 50 + vector.x * 31
+  const knobTop = 50 + vector.y * 31
+
+  return (
+    <div
+      className={cn('flex w-full min-w-0 flex-col items-center gap-1 rounded-lg border border-border bg-surface p-1.5', disabled && 'opacity-45', className)}
+      style={{ maxWidth: size }}
+    >
+      <div className="flex w-full items-center gap-1">
+        <span className="shrink-0 text-caption text-muted-foreground">{slotLabel}</span>
+        <select
+          value={axis}
+          disabled={disabled}
+          onChange={(event) => {
+            dirRef.current(0)
+            onAxisChange(Number(event.target.value))
+          }}
+          aria-label={`${slotLabel}关节`}
+          className="h-6 min-w-0 flex-1 rounded-sm border border-border bg-surface px-1 text-caption text-foreground"
+        >
+          {JOINTS.map((joint) => (
+            <option key={joint.id} value={joint.id}>
+              {joint.label} {joint.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div
+        ref={padRef}
+        role="application"
+        aria-label={`${slotLabel}摇杆`}
+        className="relative aspect-square w-full touch-none select-none rounded-full border border-border bg-muted/40"
+        onPointerDown={(event) => {
+          if (disabled) return
+          event.preventDefault()
+          event.currentTarget.setPointerCapture(event.pointerId)
+          draggingRef.current = true
+          setDragging(true)
+          move(event.clientX, event.clientY)
+        }}
+        onPointerMove={(event) => {
+          if (draggingRef.current) move(event.clientX, event.clientY)
+        }}
+        onPointerUp={stop}
+        onPointerCancel={stop}
+        onLostPointerCapture={stop}
+        onContextMenu={(event) => event.preventDefault()}
+      >
+        <span className="pointer-events-none absolute inset-3 rounded-full border border-dashed border-border" />
+        <span
+          className={cn(
+            'pointer-events-none absolute left-1/2 top-1.5 -translate-x-1/2 text-caption leading-none transition-colors',
+            direction > 0.05 ? 'text-primary' : 'text-muted-foreground',
+          )}
+        >
+          ↻
+        </span>
+        <span
+          className={cn(
+            'pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 text-caption leading-none transition-colors',
+            direction < -0.05 ? 'text-primary' : 'text-muted-foreground',
+          )}
+        >
+          ↺
+        </span>
+        <span
+          className={cn(
+            'pointer-events-none absolute flex size-10 items-center justify-center rounded-full border-2 bg-surface shadow-sm transition-[border-color]',
+            dragging ? 'border-primary' : 'border-border',
+          )}
+          style={{ left: `${knobLeft}%`, top: `${knobTop}%`, transform: 'translate(-50%, -50%)' }}
+        >
+          <span className="font-mono text-caption font-semibold text-foreground">{spec.label}</span>
+        </span>
+      </div>
+      <span className="font-mono text-caption tabular-nums text-muted-foreground">
+        {value !== undefined ? `${value.toFixed(1)}°` : '\u00a0'}
+      </span>
     </div>
   )
 }
