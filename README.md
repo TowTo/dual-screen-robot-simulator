@@ -1,81 +1,72 @@
 <div align="center">
 
-# 双屏机械手仿真器
+<img src="docs/banner.png" alt="双屏机械手仿真器 · Dual-Screen Robot Simulator" width="100%" />
 
-**Dual-Screen Robot Simulator**
+<br/>
 
-*把一座工业六轴机械臂装配单元装进浏览器 —— 打开即用，无需安装。*
+[![Three.js](https://img.shields.io/badge/Three.js-0.186-000000?style=for-the-badge&labelColor=111827)](https://threejs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&labelColor=111827)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&labelColor=111827)](https://www.typescriptlang.org)
+[![WebRTC](https://img.shields.io/badge/WebRTC-P2P-22d3ee?style=for-the-badge&labelColor=111827)](#双屏直连)
+[![License](https://img.shields.io/badge/License-CC0--1.0-0b7285?style=for-the-badge&labelColor=111827)](LICENSE)
 
-[![Three.js](https://img.shields.io/badge/Three.js-0.186-000000?style=for-the-badge)](https://threejs.org)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge)](https://www.typescriptlang.org)
-[![WebRTC](https://img.shields.io/badge/WebRTC-P2P-2b2b2b?style=for-the-badge)](#局域网双屏模式怎么用)
-[![License](https://img.shields.io/badge/License-CC0--1.0-0b7285?style=for-the-badge)](LICENSE)
+<h3>把一座工业六轴装配单元，装进浏览器</h3>
+
+<sub><b>零外部模型</b> · <b>零贴图</b> · <b>零服务器转发</b></sub>
 
 </div>
 
-![双屏机械手仿真器 · 桌面工作站](docs/screenshots/workstation.png)
+| 06 轴 | 60 Hz 仿真 | 20 Hz 遥控 | 0 服务器中转 |
+| :---: | :---: | :---: | :---: |
+| 六关节解析逆解 + 雅可比精修 | 固定步长运动学与物理步进 | WebRTC DataChannel 点对点 | 4 位房间号直连，数据不出内网 |
 
-> **程序化 3D 建模 · 真实运动学与轨迹规划 · 可编程产线 · 同 WiFi 双屏直连**
->
-> 机械臂、工作台、来料料盘、输送带、装配工位、成品托盘与状态灯塔全部由 Three.js 程序化构建，无外部模型、无贴图；六个关节角是唯一运动状态，所有动作都由「当前角度 → 目标角度」按各轴最大角速度插值推进，没有死动画。
+## 能做什么
 
-## 双屏直连一图看懂
+- **拖一下，动起来** — 8 向连续摇杆 + 关节模式，TCP 实时跟随，奇异点 / 限位 / 超速自动拦截。
+- **示教一条产线** — 记录点位，拼 MOVJ / MOVL / 夹爪 / 延时 / 等待 / 循环，一键跑完整套装配。
+- **两块屏，各干各的** — 手机当遥控器，另一块屏只放仿真；配对成功即跳转，页面切换不断连。
+- **看得见的工业细节** — 关节显影、抓取 / 空行分色轨迹、六种渲染模式、七种机位、零件级装配树。
+- **安全是底线** — 急停锁定全部动作；IDLE / RUNNING / PAUSED / ESTOP / DONE / ERROR 状态机；校验不过不许跑。
+- **每块屏都好看** — 手机竖屏、横屏工作站、桌面三栏自动重排；亮暗双主题；首次进入带引导。
+
+## 双屏直连
+
+```mermaid
+flowchart LR
+    R["遥控器 · 手机 / 平板<br/>摇杆 · 程序 · 自动 · 监视"]
+    H["主机 · 大屏 / 电脑<br/>只显示 3D 仿真"]
+    R -->|"WebRTC DataChannel · 20 Hz 指令"| H
+    H -->|"10 Hz 状态回传"| R
+```
+
+> 4 位房间号配对 → `iceServers: []` 同 WiFi 直连 → 配对完成立即删除房间记录。无中转、无账号。
+
+## 界面
 
 <table>
 <tr>
-<td width="62%">
-<img alt="主机只显示 3D 仿真画面" src="docs/screenshots/host-display.png" />
-<br /><sub><b>主机模式</b> · 只负责显示仿真，画面干净，给出 4 位房间号</sub>
-</td>
-<td width="38%">
-<img alt="手机遥控器操作台" src="docs/screenshots/remote.png" />
-<br /><sub><b>遥控器模式</b> · 摇杆 / 关节 / 程序 / 自动 / 监视全部操作</sub>
-</td>
+<td colspan="2"><img alt="桌面三栏工作站" src="docs/screenshots/workstation.png" /><br/><sub><b>桌面工作站</b> · 左操作 / 中仿真 / 右监视</sub></td>
 </tr>
 <tr>
-<td>
-<img alt="手机竖屏界面" src="docs/screenshots/mobile.png" />
-<br /><sub><b>手机竖屏</b> · 3D 常驻上方，操作区一屏可达</sub>
-</td>
-<td>
-<img alt="3D 近景" src="docs/screenshots/3d-closeup.png" />
-<br /><sub><b>3D 近景</b> · 深红机械臂 + 关节显影 + 路径预览</sub>
-</td>
+<td align="center" width="50%"><img alt="遥控器操作台" src="docs/screenshots/remote.png" width="300" /><br/><sub><b>遥控器</b> · 手动 / 程序 / 自动 / 监视</sub></td>
+<td align="center" width="50%"><img alt="手机竖屏" src="docs/screenshots/mobile.png" width="300" /><br/><sub><b>手机竖屏</b> · 3D 常驻上方，操作一屏可达</sub></td>
 </tr>
 </table>
 
-## 为什么值得一看
-
-| 能力 | 说明 |
-| --- | --- |
-| **数字孪生级仿真** | 解析正/逆运动学 + 雅可比阻尼最小二乘精修，TCP 精度到毫米级；速度 / 加速度 / Jerk 实时曲线；峰值力矩按惯量与重力项估算 |
-| **完整的自动化流程** | 手动示教、快速编程（MOVJ / MOVL / 夹爪 / 延时 / 等待 DI / 循环）、自动运行状态机（IDLE / RUNNING / PAUSED / ESTOP / DONE / ERROR），自带 15 点位 / 58 指令的完整装配演示程序 |
-| **同 WiFi 双屏直连** | 一台设备做主机只显示仿真，另一台做遥控器负责全部操作；4 位房间号配对，WebRTC DataChannel 点对点传输，控制数据不经过服务器 |
-| **工业级安全约束** | 关节限位与最大角速度拦截、奇异点 / 工作范围 / 近限位保护、急停全链路锁定，程序校验不通过即阻止运行 |
-| **专业可视化** | 实体 / X 光 / 剖面 / 线框 / 装配 / 爆炸六种渲染模式，七种相机预设，零件级装配树逐项显隐，MOVJ 与 MOVL、抓取与空行分色路径预览 |
-| **为多屏而生** | 竖屏、横屏与桌面三栏自动重排，明暗两套主题，首次进入的引导与 8 步交互式教学 |
-
-## 运行
-
-需要 Node.js ≥ 20.19。
+## 启动
 
 ```bash
+git clone https://github.com/TowTo/dual-screen-robot-simulator.git
+cd dual-screen-robot-simulator
 npm install
-npm run dev        # 本地开发，默认 http://localhost:5173（同时监听局域网地址，手机可直接打开）
-npm run typecheck  # 类型检查
-npm run build      # 产出 dist/client/web
-npm run lan        # 局域网直连：构建后在 5180 起配对服务并托管页面（只交换一次连接信息）
+npm run dev     # http://localhost:5173
+npm run lan     # 局域网双屏：构建后在 5180 托管页面并开启 4 位房间号配对
 ```
 
-### 局域网双屏模式怎么用
+两台设备连同一个 WiFi，打开终端给出的局域网地址：一台选「主机」拿 4 位房间号，另一台选「遥控器」输入房间号即可。配对后控制数据走 WebRTC 直连，不经过服务器。
 
-1. 两台设备连同一个 WiFi。
-2. 在能跑 Node 的机器上执行 `npm run lan`，终端会给出局域网访问地址（如 `http://192.168.x.x:5180`）。
-3. 两台设备都打开这个地址：一台在右上角「局域网」里选**主机**（只负责显示仿真并给出 4 位房间号），另一台选**遥控器**，输入房间号即可直连。
-4. 配对后控制数据走 WebRTC DataChannel 点对点传输，不经过服务器；摇杆、程序、自动运行、急停等全部操作都在遥控器上完成。
-
-> 也可以不跑 `npm run lan`，改用项目自带的 Supabase 迁移 `supabase/migrations/20261127150000_create_robot_pairing.sql` 作为配对信令（配置 `.env.local` 中的 `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` 即可，数据仍走 WebRTC 直连）。
+<details>
+<summary><b>展开：完整功能清单 / 工程结构 / 实现细节</b></summary>
 
 ## 功能
 
@@ -95,7 +86,6 @@ npm run lan        # 局域网直连：构建后在 5180 起配对服务并托�
 - **路径预览**：按当前程序一次性生成轨迹线，MOVJ 走关节插值、MOVL 走 TCP 直线，两种线色不同；夹爪闭合到下一次张开之间的段按「携带工件」换成抓取色，直观区分抓取与空行。
 - **局域网直连**：同 WiFi 双端，数据点对点。`npm run lan` 起一个只做配对的极轻服务（不转发控制数据）：主机生成 4 位房间号并写入 offer，遥控器输入房间号读 offer 写 answer，主机每 1.5 秒取回后建立 WebRTC DataChannel（`iceServers: []`，只走局域网；`ordered:false` + `maxRetransmits:0`）。SDP 用 deflate-raw 压缩、base64url、前缀 `z.`（不支持压缩时 `r.`）。通道里只传 JSON 文本帧：遥控器 20Hz 发 `cmd{seq,j[6],v,ts}`，主机 10Hz 发 `state{seq,d}`，另有 `hello/home/estop`；按角色过滤自己发出的类型，未 open 时 send 直接丢弃。房间 5 分钟过期，配对成功立即删记录。连接放在模块级单例 `lanBus` 里，页面重挂 / 路由跳转都不会断。
 - **交互与屏幕适配**：OrbitControls 旋转 / 缩放 / 平移；Raycaster 点选部件显示包围盒高亮。竖屏（手机与窄窗口）为上下分栏 + 控制 / 编程 / 监视三个页签，桌面宽视口默认横屏工作站；核心按钮一屏可见。布局按手机（<640）/ 平板（<1024）/ 桌面（<1440）/ 大屏四档自动调整侧栏宽度、操作密度与运行条形态，窗口或设备旋转时实时重排。
-- **主屏显示控制**：接入「主屏显示控制」原子能力（`ic_atomic_990000`）：显示菜单可读取并切换系统自动旋转、读取物理屏幕尺寸，APK 壳内通过 `window.mcp.callTool` 调用并带失败提示；网页预览没有设备桥，只保留布局自适应并明确标注「仅 App 内」。
 
 ## 目录
 
@@ -111,7 +101,7 @@ src/
     interaction.ts              Raycaster 选中与包围盒高亮
     program.ts                  指令模型、校验、默认演示程序、JSON 序列化
     palette.ts                  从 CSS 变量读取三维场景颜色
-    device/display.ts           主屏显示控制（自动旋转 / 屏幕尺寸）原子能力封装
+    device/display.ts           屏幕方向与物理尺寸适配封装
     ui/                         悬浮面板、程序编辑器、运行条、属性 / 曲线 / 日志、横屏工作站两栏
   shared/styles/tokens.css      颜色 / 字级 / 场景配色 / 动效时长的唯一来源
   shared/styles/motion.css      统一动效类与减少动态效果降级
@@ -136,3 +126,9 @@ src/
 - 速度 / 加速度 / Jerk 由相邻帧关节角差分得到，并做轻量低通；曲线在独立 rAF 中绘制，不触发 React 重渲染。曲线面板按 J1–J6 切换轴，也可用键盘 1–6；关节模式下 1–6 同时选中待微调轴，方向键按 ±1° 微调。
 - 料盘模式只改变来料槽位布局与工件数量，默认程序对准料盘中心即可夹到最近一件；切换时停止程序并复位工件。
 - 整体配色改为 Apple / Tesla 式的中性系统：石墨黑阶承载结构（页面 `#0a0b0e`、面板 Tesla Carbon `#171A20`、悬停 `#262b34`，边框低对比），主操作只用一种 Apple 蓝；机械臂为特斯拉红，关节近黑、端盖与输送带高光改成银白；工件与警示共用特斯拉红，状态色用 iOS 绿 / 黄 / 红。明亮模式为 `#f5f5f7` 背景 + 纯白卡片 + `#0071e3` 主操作，与深色共用同一套语义 token。三维场景改为中性灰厂房，配冷白轮廓光、程序化地面光池与工作台接触阴影，视口加暗角；页面背景叠一层极淡的主色环境光，面板带顶部柔光。全部收敛在 `tokens.css` 与 `--scene-*` 场景色里；三维场景无外链资源。3D 场景为提亮的深夜工业（环境光 1.75 / 主光 3.35 / 曝光 1.18），地面网格、工作台与输送带保持可辨层次。机械臂主体为深红金属（复古红 #b5322c 系压深到 rgb(96 20 18)，抵消 ACES 后呈深枣红），J1–J6 关节、法兰与夹爪指为近黑，端盖、输送带边缘与路径用霓虹青，页内 logo 同步换成深底 + 深红机械臂 + 青色夹爪。竖屏 3D 占 42%（横屏工作站下 46%），运行条合并为一行，小屏也能让摇杆、记录、夹爪与开始按钮同时可见。装配单元取消四周护栏，只保留地面安全范围环与状态灯塔；工作台缩至 2.26 × 0.96 m 并向机械臂收紧，前缘与底座留 0.12 m 间隙，台面物料与抓取坐标保持不变。
+
+</details>
+
+---
+
+<div align="center"><sub>CC0 1.0 Universal · 双屏机械手仿真器</sub></div>
