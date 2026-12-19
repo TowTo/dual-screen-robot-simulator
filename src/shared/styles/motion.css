@@ -1,0 +1,333 @@
+/* 统一动效层：只改变 transform / opacity，时长与缓动走 tokens 的 --motion-* 变量。 */
+
+@keyframes motion-rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-toast-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.96);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-glitch {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate3d(-1px, 0, 0) skewX(-1deg);
+  }
+  40% {
+    transform: translate3d(1px, 0, 0) skewX(1deg);
+  }
+  60% {
+    transform: translate3d(-1px, 1px, 0);
+  }
+  80% {
+    transform: translate3d(1px, -1px, 0);
+  }
+}
+
+@keyframes motion-ripple-out {
+  from {
+    opacity: 0.62;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes motion-aurora-drift {
+  0% {
+    transform: translate3d(-5%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-3%, 5%, 0) scale(1.03);
+  }
+}
+
+@keyframes motion-meter-sweep {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes motion-skeleton-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes motion-check-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+.motion-rise {
+  animation: motion-rise-in var(--motion-base) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * var(--motion-stagger));
+}
+
+.motion-pop {
+  animation: motion-pop-in var(--motion-base) var(--motion-spring) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * var(--motion-stagger));
+}
+
+.motion-toast {
+  animation: motion-toast-in var(--motion-base) var(--motion-spring) both;
+}
+
+.motion-glitch {
+  animation: motion-glitch 0.9s steps(2, end) infinite;
+}
+
+.motion-press {
+  transition:
+    transform var(--motion-fast) var(--motion-spring),
+    filter var(--motion-fast) ease;
+}
+
+.motion-press:active {
+  transform: scale(0.96);
+}
+
+.motion-magnetic {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--mscale, 1));
+  transition: transform 220ms var(--motion-ease-out);
+  will-change: transform;
+}
+
+.motion-card {
+  transform: perspective(720px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform var(--motion-fast) var(--motion-ease-out),
+    box-shadow var(--motion-base) ease;
+  will-change: transform;
+}
+
+.motion-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.motion-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-base) ease;
+  background: radial-gradient(
+    120px circle at var(--sx, 50%) var(--sy, 50%),
+    rgb(var(--primary) / 0.16),
+    transparent 70%
+  );
+}
+
+.motion-spotlight:hover::before {
+  opacity: 1;
+}
+
+.motion-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
+.motion-ripple-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.motion-ripple {
+  position: absolute;
+  border: 1.5px solid rgb(var(--primary) / 0.85);
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: motion-ripple-out 700ms var(--motion-ease-out) forwards;
+}
+
+.motion-aurora {
+  position: absolute;
+  inset: -30%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background:
+    radial-gradient(40% 45% at 25% 30%, rgb(var(--primary) / 0.16), transparent 70%),
+    radial-gradient(35% 40% at 75% 70%, rgb(var(--primary) / 0.1), transparent 70%);
+  animation: motion-aurora-drift 6s var(--motion-ease-in-out) infinite alternate;
+  will-change: transform;
+}
+
+.motion-segment-thumb {
+  transition:
+    transform var(--motion-base) var(--motion-spring),
+    width var(--motion-base) var(--motion-ease-out);
+}
+
+.motion-meter {
+  position: relative;
+  overflow: hidden;
+}
+
+.motion-meter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 32%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--foreground) / 0.16), transparent);
+  animation: motion-meter-sweep 1.4s linear infinite;
+}
+
+.motion-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--muted));
+}
+
+.motion-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--foreground) / 0.12), transparent);
+  animation: motion-skeleton-sweep 1.4s linear infinite;
+}
+
+.motion-check {
+  animation: motion-check-in var(--motion-base) var(--motion-spring) both;
+}
+
+.motion-pulse-ring {
+  animation: motion-ring-pulse 1.8s var(--motion-ease-in-out) infinite;
+}
+
+.motion-flash-success {
+  animation: motion-pop-in 320ms var(--motion-spring) both;
+}
+
+.motion-tab-underline {
+  transition:
+    transform var(--motion-base) var(--motion-spring),
+    width var(--motion-base) var(--motion-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 1ms;
+    --motion-base: 1ms;
+    --motion-slow: 1ms;
+    --motion-stagger: 0ms;
+  }
+
+  .motion-rise,
+  .motion-pop,
+  .motion-toast,
+  .motion-glitch,
+  .motion-check,
+  .motion-flash-success,
+  .motion-skeleton,
+  .motion-skeleton::after,
+  .motion-aurora,
+  .motion-meter::after,
+  .motion-pulse-ring {
+    animation: none !important;
+  }
+
+  .motion-press,
+  .motion-magnetic,
+  .motion-card,
+  .motion-segment-thumb,
+  .motion-tab-underline {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .motion-spotlight::before {
+    display: none;
+  }
+}
+
+.motion-glow-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: var(--glow-opacity, 0);
+  transition: opacity var(--motion-base) ease;
+  background: radial-gradient(
+    240px circle at var(--gx, 50%) var(--gy, 50%),
+    rgb(var(--primary) / 0.14),
+    transparent 72%
+  );
+}

@@ -1,0 +1,254 @@
+/* =============================================================================
+ * 设计 token（唯一色值来源）
+ *
+ * 约束（见 references/05-styling.md）：
+ * 1. 字面量色值只允许出现在本文件，其它任何文件都必须使用 token 或 Tailwind 语义类。
+ * 2. token 用「空格分隔的 RGB 通道」书写，便于 Tailwind 用 rgb(var(--x) / <alpha-value>) 支持透明度。
+ * 3. 新增颜色 = 在 :root 加一个原始色阶 + 一个语义映射，缺一不可。
+ * 4. 语义 token 必须成对提供前景与背景（如 --primary / --primary-foreground）。
+ * 5. 前景/背景的配对要满足 4.5:1 对比度（可读性红线，门禁 G44 会逐对计算）——
+ *    配出低对比度的组合通常不是"颜色不好看"，而是根本看不清。
+ * 6. 本工程只有一套配色：不得写死色值，也不得加深色模式变体。把颜色抽成 token 是为了
+ *    以后能统一调色（改一处、全局生效），不是为了做配色切换——真要切换时按用户明确要求再加。
+ * ========================================================================== */
+
+:root {
+  /* ---------- 原始色阶（raw palette） ---------- */
+  --gray-0: 255 255 255;
+  --gray-50: 245 246 248;
+  --gray-100: 240 241 244;
+  --gray-150: 233 235 240;
+  --gray-200: 227 229 234;
+  --gray-300: 208 212 220;
+  --gray-400: 154 161 173;
+  --gray-500: 107 114 128;
+  --gray-550: 100 106 120;
+  --gray-700: 63 68 79;
+  --gray-800: 43 48 58;
+  --gray-850: 29 33 41;
+  --gray-900: 23 26 33;
+  --gray-950: 15 17 21;
+  --gray-neutral-950: 17 17 17;
+  --gray-1000: 0 0 0;
+
+  --orange-50: 255 247 237;
+  --orange-100: 255 237 213;
+  --orange-300: 253 186 116;
+  --orange-400: 251 146 60;
+  --orange-500: 249 115 22;
+  --orange-600: 234 88 12;
+  --orange-700: 194 65 12;
+
+  --indigo-100: 238 240 255;
+  --indigo-300: 165 180 252;
+  --indigo-400: 129 140 248;
+  --indigo-500: 99 102 241;
+  --indigo-600: 79 70 229;
+  --indigo-900: 35 42 77;
+
+  --green-300: 52 211 153;
+  --green-400: 85 217 138;
+  --green-800: 22 101 52;
+  --amber-300: 251 191 36;
+  --amber-400: 242 198 90;
+  --amber-800: 146 64 14;
+  --red-300: 248 113 113;
+  --red-400: 255 119 122;
+  --red-700: 185 28 28;
+
+  /* 参考 Apple / Tesla 的中性色系统：石墨黑阶承载结构，单一蓝作为主操作，特斯拉红只做主体与警示 */
+  --cyber-bg: 10 11 14;
+  --cyber-surface: 23 26 32;
+  --cyber-surface-2: 30 34 41;
+  --cyber-surface-3: 38 43 52;
+  --cyber-line: 52 58 68;
+  --cyber-text: 245 245 247;
+  --cyber-text-soft: 163 166 170;
+  --cyber-cyan: 59 147 255;
+  --cyber-cyan-deep: 0 92 184;
+  --cyber-cyan-bright: 100 168 255;
+  --cyber-violet: 58 58 64;
+  --cyber-pink: 232 33 39;
+  --cyber-green: 48 209 88;
+  --cyber-amber: 255 214 10;
+  --cyber-red: 255 69 58;
+
+  /* ---------- 语义 token（石墨黑 + Apple 蓝） ---------- */
+  --background: var(--cyber-bg);
+  --foreground: var(--cyber-text);
+
+  --surface: var(--cyber-surface);
+  --surface-foreground: var(--cyber-text);
+  --surface-muted: var(--cyber-surface-2);
+  /* 二维码底板：必须始终是白底黑码，不随主题变化 */
+  --qr-paper: 255 255 255;
+
+  --muted: var(--cyber-surface-2);
+  --muted-foreground: var(--cyber-text-soft);
+
+  /* Apple 蓝承担唯一主操作，深底上是可读的亮蓝 */
+  --primary: var(--cyber-cyan);
+  --primary-foreground: 4 18 36;
+  --primary-soft: 12 44 78;
+  --primary-bright: var(--cyber-cyan-bright);
+
+  --secondary: var(--cyber-surface-3);
+  --secondary-foreground: var(--cyber-text);
+
+  --accent: var(--cyber-surface-3);
+  --accent-foreground: var(--cyber-text);
+
+  /* iOS 状态色：深色模式下亮色配深色文字 */
+  --success: var(--cyber-green);
+  --success-foreground: 10 10 12;
+  --warning: var(--cyber-amber);
+  --warning-foreground: 10 10 12;
+  --danger: var(--cyber-red);
+  --danger-foreground: 10 10 12;
+
+  --border: var(--cyber-line);
+  --input: var(--cyber-surface-3);
+  --ring: var(--cyber-cyan-bright);
+  --overlay: 0 0 0;
+
+  --toast: var(--cyber-surface);
+  --toast-foreground: var(--cyber-text);
+
+  /* ---------- 三维仿真场景（中性灰厂房 + 银白机械细节 + 特斯拉红主体） ---------- */
+  --scene-sky-top: 26 28 34;
+  --scene-sky-bottom: 42 45 52;
+  --scene-floor: 40 42 48;
+  --scene-grid: 68 72 80;
+  --scene-metal-light: 236 236 240;
+  --scene-metal-mid: 164 168 176;
+  --scene-metal-deep: 102 106 114;
+  --scene-metal-graphite: 46 50 57;
+  --scene-accent: 200 200 208;
+  --scene-accent-bright: 232 232 238;
+  --scene-workbench: 92 96 104;
+  --scene-conveyor: 54 58 66;
+  --scene-conveyor-belt: 30 32 37;
+  --scene-crate: 66 70 78;
+  --scene-workpiece: var(--cyber-pink);
+  --scene-workpiece-deep: 150 20 26;
+  --scene-beacon-red: var(--cyber-red);
+  --scene-beacon-amber: var(--cyber-amber);
+  --scene-beacon-green: var(--cyber-green);
+  --scene-selection: var(--cyber-cyan-bright);
+
+  /* 机械臂专用：特斯拉红主体 + 近黑关节 + 银色端盖 */
+  --scene-robot-body: 122 24 26;
+  --scene-robot-body-light: 160 38 40;
+  --scene-robot-body-deep: 82 16 18;
+  --scene-robot-joint: 26 26 30;
+  --scene-robot-joint-light: 52 52 58;
+  --scene-path-joint: 201 201 207;
+  --scene-path-joint-held: 232 33 39;
+  --scene-path-linear: 11 111 224;
+  --scene-path-linear-held: 100 168 255;
+
+  /* ---------- 形状 ---------- */
+  --radius-sm: 7px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* 发丝线：真机（iOS / 安卓）都是 2x/3x 屏，0.5px 刚好落在 1 物理像素上，比 1px 更细、更接近原生分隔线。
+   * 用法：App UI 的分隔线用 `border-hairline`（tailwind.config.js 已挂好）；
+   * 控件描边（按钮 / 输入框）仍用 1px（`border`），否则会糊成看不见。 */
+  --hairline: 0.5px;
+
+  --surface-sheen: 255 255 255;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 16px 40px -10px rgb(0 0 0 / 0.65);
+
+  /* ---------- 字体与排版 ---------- */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'HarmonyOS Sans SC', 'PingFang SC',
+    'Noto Sans CJK SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, Consolas, monospace;
+  --font-display: 'Georgia', 'Songti SC', 'Noto Serif CJK SC', 'Times New Roman', serif;
+
+  /* 移动端 H5 字级（12 / 14 / 16 / 20）：取自主流移动端字阶，比照 iOS 的 pt 值整体收 2pt。
+   * 注意：不要直接把 iOS 的 pt（body 17 / headline 17 / title2 22）当 px 用——H5 的 px 视觉上更大，
+   * 照搬会整体偏大 2pt（设计走查反馈）。正文与辅助保持 14 / 12（已是可读性下限附近，不再下调），
+   * 要收紧的是标题档：导航 / 卡片 / 弹层标题 16，全屏最多一处的大标题 / 大数字 20。
+   * 口径见 ui-design-skill 的 references/02-app-ui-mobile-h5.md §1「字级校准」。 */
+  --text-caption: 12px;
+  --leading-caption: 16px;
+  --text-body: 14px;
+  --leading-body: 22px;
+  --text-title: 16px;
+  --leading-title: 22px;
+  --text-display: 20px;
+  --leading-display: 28px;
+
+  /* ---------- 布局尺寸（App UI） ---------- */
+  --navbar-height: 44px;
+  --tabbar-height: 56px;
+  --tap-min: 44px;
+
+  /* ---------- 动效 ---------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --motion-slow: 360ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-stagger: 40ms;
+
+  /* 未确认宿主前只用浏览器安全区，不把整机系统栏或 DEV mock 当作视口占位。 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* ---------- 明亮模式（用户要求：深 / 明两套；3D 视口保持深色工业场景，只提亮光照） ---------- */
+:root[data-theme='light'] {
+  --surface-sheen: 15 23 42;
+  --background: 245 245 247;
+  --foreground: 23 26 32;
+
+  --surface: 255 255 255;
+  --surface-foreground: 23 26 32;
+  --surface-muted: 244 244 244;
+
+  --muted: 244 244 244;
+  --muted-foreground: 92 94 98;
+
+  --primary: 0 113 227;
+  --primary-foreground: 255 255 255;
+  --primary-soft: 232 241 252;
+  --primary-bright: 10 132 255;
+
+  --secondary: 244 244 244;
+  --secondary-foreground: 23 26 32;
+
+  --accent: 244 244 244;
+  --accent-foreground: 23 26 32;
+
+  --success: 31 122 55;
+  --success-foreground: 255 255 255;
+  --warning: 160 90 0;
+  --warning-foreground: 255 255 255;
+  --danger: 215 0 21;
+  --danger-foreground: 255 255 255;
+
+  --border: 208 209 210;
+  --input: 244 244 244;
+  --ring: 0 113 227;
+  --overlay: 0 0 0;
+
+  --toast: 23 26 32;
+  --toast-foreground: 245 245 247;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 16px 40px -10px rgb(0 0 0 / 0.16);
+}

@@ -1,0 +1,11 @@
+{
+  "applicationId": "ai_p_cfea55b720af821a",
+  "name": "双屏机械手仿真器",
+  "version": "0.1.0",
+  "versionCode": 1,
+  "entry": "web/index.html",
+  "description": "双屏机械手仿真器 · 主机与遥控器同 WiFi 直连",
+  "orientation": "portrait",
+  "fullscreen": false,
+  "permissions": []
+}
